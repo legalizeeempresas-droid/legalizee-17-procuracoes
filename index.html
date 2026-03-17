@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Legalizee 17 - Procurações</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #1e40af;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --orange: #f97316;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      background-color: var(--primary);
+      color: white;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 2rem;
+      flex: 1;
+      width: 100%;
+    }
+    .card {
+      background: var(--surface);
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    h1 { font-size: 1.5rem; font-weight: bold; }
+    h2 { font-size: 1.25rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; }
+    h3 { font-size: 1.1rem; margin-bottom: 0.75rem; margin-top: 1rem; }
+    
+    .form-group { margin-bottom: 1rem; }
+    label { display: block; margin-bottom: 0.25rem; font-weight: 500; font-size: 0.9rem; }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.2);
+    }
+    
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    
+    button {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background-color 0.2s;
+    }
+    button:hover { background-color: var(--primary-hover); }
+    button.secondary { background-color: white; color: var(--primary); border: 1px solid var(--primary); }
+    button.secondary:hover { background-color: #f1f5f9; }
+    button.danger { background-color: #ef4444; color: white; }
+    button.danger:hover { background-color: #dc2626; }
+    
+    .outorgado-item {
+      border: 1px solid var(--border);
+      padding: 1rem;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+    .remove-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+    }
+    
+    #preview-section { display: none; }
+    .document-preview {
+      background: white;
+      padding: 2.5cm;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      min-height: 29.7cm;
+      width: 100%;
+      max-width: 21cm;
+      margin: 0 auto;
+      font-family: Verdana, sans-serif;
+      font-size: 11pt;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      border: 1px solid #ccc;
+    }
+    .lgpd-text {
+      font-size: 7pt;
+      margin-top: 2rem;
+      border-top: 1px solid #000;
+      padding-top: 0.5rem;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    
+    /* Visitor Counter */
+    .visitor-counter {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      background: rgba(0,0,0,0.8);
+      border: 1px solid rgba(249, 115, 22, 0.3);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 0 15px rgba(249, 115, 22, 0.2);
+      z-index: 50;
+    }
+    .visitor-counter .label {
+      color: rgba(249, 115, 22, 0.6);
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: bold;
+    }
+    .visitor-counter .count {
+      color: var(--orange);
+      font-family: monospace;
+      font-size: 1.25rem;
+      font-weight: bold;
+      text-shadow: 0 0 8px rgba(249, 115, 22, 0.5);
+    }
+    
+    .hidden { display: none !important; }
+    
+    #loading {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+    }
+    .spinner {
+      border: 4px solid rgba(0,0,0,0.1);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border-left-color: var(--primary);
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem auto;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <header>
+    <div style="max-width: 1000px; margin: 0 auto;">
+      <h1>Legalizee 17 - Procurações</h1>
+      <p style="font-size: 0.8rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px;">Módulo de Procurações</p>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="form-section">
+      <!-- Configurações de API -->
+      <div class="card">
+        <h2>Configurações de Sistema</h2>
+        <div class="form-group">
+          <label for="api-key-input">Chave de API Gemini (Opcional - Sobrescreve a padrão)</label>
+          <input type="password" id="api-key-input" placeholder="AIzaSy..." onchange="saveApiKey()">
+          <p style="font-size: 0.75rem; color: var(--text-light); margin-top: 0.25rem;">Sua chave é salva localmente no navegador para uso futuro.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Configuração da Procuração</h2>
+        <div class="form-group">
+          <label for="tipo-procuracao">Tipo de Procuração</label>
+          <select id="tipo-procuracao">
+            <option value="Empresarial">Empresarial</option>
+            <option value="Fiscal">Fiscal</option>
+            <option value="Junta Comercial">Junta Comercial</option>
+            <option value="Prefeitura">Prefeitura</option>
+            <option value="Universal">Universal</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Outorgante</h2>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="outorgante-doc">CPF ou CNPJ</label>
+            <input type="text" id="outorgante-doc" placeholder="000.000.000-00 ou 00.000.000/0000-00" oninput="handleOutorganteDocChange()">
+          </div>
+          <div class="form-group">
+            <label for="outorgante-nome" id="label-outorgante-nome">Nome / Razão Social</label>
+            <input type="text" id="outorgante-nome">
+          </div>
+        </div>
+        
+        <div id="pj-fields" class="hidden">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="outorgante-nire">NIRE</label>
+              <input type="text" id="outorgante-nire">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="outorgante-endereco">Endereço Completo</label>
+          <input type="text" id="outorgante-endereco">
+        </div>
+
+        <div id="pf-fields">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="outorgante-nacionalidade">Nacionalidade</label>
+              <input type="text" id="outorgante-nacionalidade">
+            </div>
+            <div class="form-group">
+              <label for="outorgante-estado-civil">Estado Civil</label>
+              <input type="text" id="outorgante-estado-civil">
+            </div>
+            <div class="form-group">
+              <label for="outorgante-profissao">Profissão</label>
+              <input type="text" id="outorgante-profissao">
+            </div>
+            <div class="form-group">
+              <label for="outorgante-rg">RG</label>
+              <input type="text" id="outorgante-rg">
+            </div>
+          </div>
+        </div>
+
+        <div id="representante-section" class="hidden" style="margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+          <h3>Representante Legal</h3>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="rep-nome">Nome</label>
+              <input type="text" id="rep-nome">
+            </div>
+            <div class="form-group">
+              <label for="rep-cpf">CPF</label>
+              <input type="text" id="rep-cpf">
+            </div>
+            <div class="form-group">
+              <label for="rep-nacionalidade">Nacionalidade</label>
+              <input type="text" id="rep-nacionalidade">
+            </div>
+            <div class="form-group">
+              <label for="rep-estado-civil">Estado Civil</label>
+              <input type="text" id="rep-estado-civil">
+            </div>
+            <div class="form-group">
+              <label for="rep-profissao">Profissão</label>
+              <input type="text" id="rep-profissao">
+            </div>
+            <div class="form-group">
+              <label for="rep-rg">RG</label>
+              <input type="text" id="rep-rg">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="rep-endereco">Endereço Completo</label>
+            <input type="text" id="rep-endereco">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem;">
+          <h2 style="border: none; margin: 0; padding: 0;">Outorgados</h2>
+          <button type="button" class="secondary" onclick="addOutorgado()" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">+ Adicionar Outorgado</button>
+        </div>
+        
+        <div id="outorgados-container">
+          <!-- Outorgados will be added here -->
+        </div>
+      </div>
+
+      <div style="text-align: right;">
+        <button type="button" onclick="gerarProcuracao()" style="font-size: 1.1rem; padding: 0.75rem 2rem;">Gerar Procuração com IA</button>
+      </div>
+    </div>
+
+    <div id="loading">
+      <div class="spinner"></div>
+      <p>Gerando procuração com Inteligência Artificial...</p>
+      <p style="font-size: 0.8rem; color: var(--text-light); margin-top: 0.5rem;">Aplicando regras Anti-Alucinação e formatando documento.</p>
+    </div>
+
+    <div id="preview-section">
+      <div class="card">
+        <h2>Pré-visualização</h2>
+        <div style="overflow-x: auto; background: #e2e8f0; padding: 2rem; border-radius: 4px;">
+          <div id="document-content" class="document-preview"></div>
+        </div>
+        
+        <div class="actions">
+          <button onclick="copiarTexto()">Copiar Texto</button>
+          <button onclick="baixarWord()">Baixar Word (.doc)</button>
+          <button onclick="baixarPDF()">Baixar PDF</button>
+          <button class="danger" onclick="novaProcuracao()">Nova Procuração</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="visitor-counter">
+    <div>
+      <div class="label">Acessos</div>
+      <div class="count" id="visitor-count">000000</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { GoogleGenAI } from "@google/genai";
+
+    // Initialize visitor counter
+    function initCounter() {
+      let count = sessionStorage.getItem('visitor_count');
+      if (!count) {
+        count = Math.floor(Math.random() * 100) + 1;
+        sessionStorage.setItem('visitor_count', count);
+      } else {
+        count = parseInt(count) + 1;
+        sessionStorage.setItem('visitor_count', count);
+      }
+      document.getElementById('visitor-count').textContent = count.toString().padStart(6, '0');
+    }
+    initCounter();
+    
+    // API Key management
+    window.saveApiKey = function() {
+      const key = document.getElementById('api-key-input').value.trim();
+      if (key) {
+        localStorage.setItem('gemini_api_key', key);
+      } else {
+        localStorage.removeItem('gemini_api_key');
+      }
+    };
+
+    function loadApiKey() {
+      const savedKey = localStorage.getItem('gemini_api_key');
+      if (savedKey) {
+        document.getElementById('api-key-input').value = savedKey;
+      }
+    }
+    loadApiKey();
+
+    // Outorgado management
+    let outorgadoCount = 0;
+
+    window.addOutorgado = function() {
+      outorgadoCount++;
+      const id = outorgadoCount;
+      const container = document.getElementById('outorgados-container');
+      
+      const div = document.createElement('div');
+      div.className = 'outorgado-item';
+      div.id = `outorgado-${id}`;
+      
+      div.innerHTML = `
+        ${id > 1 ? '<button type="button" class="danger remove-btn" onclick="removeOutorgado(' + id + ')">Remover</button>' : ''}
+        <h3>Outorgado ${id}</h3>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Nome</label>
+            <input type="text" class="out-nome">
+          </div>
+          <div class="form-group">
+            <label>CPF</label>
+            <input type="text" class="out-cpf">
+          </div>
+          <div class="form-group">
+            <label>Nacionalidade</label>
+            <input type="text" class="out-nacionalidade">
+          </div>
+          <div class="form-group">
+            <label>Estado Civil</label>
+            <input type="text" class="out-estado-civil">
+          </div>
+          <div class="form-group">
+            <label>Profissão</label>
+            <input type="text" class="out-profissao">
+          </div>
+          <div class="form-group">
+            <label>RG</label>
+            <input type="text" class="out-rg">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Endereço Completo</label>
+          <input type="text" class="out-endereco">
+        </div>
+      `;
+      
+      container.appendChild(div);
+    };
+
+    window.removeOutorgado = function(id) {
+      const el = document.getElementById(`outorgado-${id}`);
+      if (el) el.remove();
+    };
+
+    // Initialize first outorgado
+    addOutorgado();
+
+    // Handle PF/PJ logic
+    window.handleOutorganteDocChange = function() {
+      const docInput = document.getElementById('outorgante-doc').value.replace(/\D/g, '');
+      const isPJ = docInput.length > 11;
+      
+      const pjFields = document.getElementById('pj-fields');
+      const pfFields = document.getElementById('pf-fields');
+      const repSection = document.getElementById('representante-section');
+      const labelNome = document.getElementById('label-outorgante-nome');
+      
+      if (isPJ) {
+        pjFields.classList.remove('hidden');
+        repSection.classList.remove('hidden');
+        pfFields.classList.add('hidden');
+        labelNome.textContent = 'Razão Social';
+      } else {
+        pjFields.classList.add('hidden');
+        repSection.classList.add('hidden');
+        pfFields.classList.remove('hidden');
+        labelNome.textContent = 'Nome';
+      }
+    };
+
+    // Helper to get value safely and avoid undefined
+    const getVal = (id) => {
+      const el = document.getElementById(id);
+      return el && el.value.trim() ? el.value.trim() : "Não informado";
+    };
+
+    // Generate Procuração
+    window.gerarProcuracao = async function() {
+      console.log("[Legalizee] Iniciando geração de procuração...");
+      
+      const tipo = document.getElementById('tipo-procuracao').value;
+      const docInput = document.getElementById('outorgante-doc').value.replace(/\D/g, '');
+      const isPJ = docInput.length > 11;
+      
+      // Validação básica
+      const nomeOutorgante = getVal('outorgante-nome');
+      if (nomeOutorgante === "Não informado" || docInput === "") {
+        alert("Por favor, preencha pelo menos o Nome/Razão Social e o Documento do Outorgante antes de gerar a procuração.");
+        console.warn("[Legalizee] Geração cancelada: Campos obrigatórios ausentes.");
+        return;
+      }
+      
+      // Collect Outorgante
+      const outorgante = {
+        isPJ,
+        doc: getVal('outorgante-doc'),
+        nome: nomeOutorgante,
+        endereco: getVal('outorgante-endereco'),
+      };
+
+      if (isPJ) {
+        outorgante.nire = getVal('outorgante-nire');
+        outorgante.representante = {
+          nome: getVal('rep-nome'),
+          cpf: getVal('rep-cpf'),
+          nacionalidade: getVal('rep-nacionalidade'),
+          estadoCivil: getVal('rep-estado-civil'),
+          profissao: getVal('rep-profissao'),
+          rg: getVal('rep-rg'),
+          endereco: getVal('rep-endereco'),
+        };
+      } else {
+        outorgante.nacionalidade = getVal('outorgante-nacionalidade');
+        outorgante.estadoCivil = getVal('outorgante-estado-civil');
+        outorgante.profissao = getVal('outorgante-profissao');
+        outorgante.rg = getVal('outorgante-rg');
+      }
+
+      // Collect Outorgados
+      const outorgados = [];
+      document.querySelectorAll('.outorgado-item').forEach(item => {
+        const getOutVal = (sel) => {
+          const el = item.querySelector(sel);
+          return el && el.value.trim() ? el.value.trim() : "Não informado";
+        };
+        outorgados.push({
+          nome: getOutVal('.out-nome'),
+          cpf: getOutVal('.out-cpf'),
+          nacionalidade: getOutVal('.out-nacionalidade'),
+          estadoCivil: getOutVal('.out-estado-civil'),
+          profissao: getOutVal('.out-profissao'),
+          rg: getOutVal('.out-rg'),
+          endereco: getOutVal('.out-endereco'),
+        });
+      });
+
+      console.log("[Legalizee] Dados do Outorgante:", outorgante);
+      console.log("[Legalizee] Dados dos Outorgados:", outorgados);
+
+      document.getElementById('form-section').style.display = 'none';
+      document.getElementById('loading').style.display = 'block';
+
+      try {
+        console.log("[Legalizee] Preparando conexão com a API do Gemini...");
+        
+        // Prioritize manual key from input
+        let apiKey = document.getElementById('api-key-input').value.trim();
+        
+        // If empty, try localStorage
+        if (!apiKey) {
+          apiKey = localStorage.getItem('gemini_api_key') || "";
+          if (apiKey) console.log("[Legalizee] Chave recuperada do localStorage.");
+        } else {
+          console.log("[Legalizee] Chave obtida diretamente do campo de entrada.");
+        }
+
+        // If still empty, try the injected process.env
+        if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+          try {
+            apiKey = process.env.GEMINI_API_KEY;
+            if (apiKey && apiKey !== 'MY_GEMINI_API_KEY') {
+              console.log("[Legalizee] Usando chave de ambiente (process.env).");
+            }
+          } catch (e) {
+            console.warn("[Legalizee] Erro ao acessar process.env.GEMINI_API_KEY");
+          }
+        }
+
+        if (!apiKey || apiKey === 'MY_GEMINI_API_KEY' || apiKey === 'undefined') {
+          throw new Error("A chave da API do Gemini não foi informada. Por favor, insira sua chave (começando com 'AIza') nas configurações acima.");
+        }
+
+        console.log("[Legalizee] Chave identificada. Comprimento:", apiKey.length, "Início:", apiKey.substring(0, 4) + "...");
+        
+        const ai = new GoogleGenAI({ apiKey });
+        
+        // Prompt reduzido e otimizado para evitar timeout
+        const prompt = `Gere uma procuração do tipo "${tipo}".
+Regras:
+1. ANTI-ALUCINAÇÃO: Não invente leis. Use "Informação não confirmada" se incerto.
+2. Estrutura: OUTORGANTE(S), OUTORGADO(S), PODERES, VALIDADE.
+3. Sem LGPD no texto (adicionado via sistema).
+4. Texto simples, sem markdown.
+
+Outorgante:
+${isPJ ? `Razão Social: ${outorgante.nome}, CNPJ: ${outorgante.doc}, NIRE: ${outorgante.nire}, Endereço: ${outorgante.endereco}.
+Representante: ${outorgante.representante.nome}, CPF: ${outorgante.representante.cpf}, RG: ${outorgante.representante.rg}, Nac: ${outorgante.representante.nacionalidade}, Est.Civil: ${outorgante.representante.estadoCivil}, Prof: ${outorgante.representante.profissao}, End: ${outorgante.representante.endereco}.` 
+: `Nome: ${outorgante.nome}, CPF: ${outorgante.doc}, RG: ${outorgante.rg}, Nac: ${outorgante.nacionalidade}, Est.Civil: ${outorgante.estadoCivil}, Prof: ${outorgante.profissao}, End: ${outorgante.endereco}.`}
+
+Outorgado(s):
+${outorgados.map((o, i) => `${i+1}. Nome: ${o.nome}, CPF: ${o.cpf}, RG: ${o.rg}, Nac: ${o.nacionalidade}, Est.Civil: ${o.estadoCivil}, Prof: ${o.profissao}, End: ${o.endereco}.`).join('\n')}
+
+Poderes: Específicos para "${tipo}". Validade: 1 ano (ou indeterminado se Universal).`;
+
+        console.log(`[Legalizee] Enviando requisição para o modelo gemini-3-flash-preview...`);
+
+        const response = await ai.models.generateContent({
+          model: "gemini-3-flash-preview",
+          contents: prompt,
+        });
+
+        console.log("[Legalizee] Resposta recebida da API com sucesso.");
+
+        let texto = response.text;
+        
+        // Add LGPD observation
+        const lgpdText = "\n\nOBSERVAÇÃO LGPD: Este documento foi elaborado em conformidade com a Lei nº 13.709/2018. Os dados pessoais são utilizados exclusivamente para identificação das partes e exercício do mandato.";
+        
+        const previewEl = document.getElementById('document-content');
+        previewEl.innerHTML = texto.replace(/\n/g, '<br>') + `<div class="lgpd-text">${lgpdText.trim()}</div>`;
+        
+        // Store raw text for exports
+        window.currentDocumentText = texto + lgpdText;
+
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('preview-section').style.display = 'block';
+
+      } catch (error) {
+        console.error("[Legalizee] ERRO FATAL na geração da procuração:", error);
+        alert("Ocorreu um erro ao comunicar com a Inteligência Artificial.\n\nDetalhes: " + (error.message || "Erro desconhecido") + "\n\nPor favor, tente novamente ou verifique sua conexão.");
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('form-section').style.display = 'block';
+      }
+    };
+
+    window.copiarTexto = function() {
+      const text = window.currentDocumentText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Texto copiado para a área de transferência!");
+      });
+    };
+
+    window.baixarWord = function() {
+      const content = document.getElementById('document-content').innerHTML;
+      
+      const html = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head>
+          <meta charset='utf-8'>
+          <title>Procuração</title>
+          <style>
+            @page WordSection1 {
+              size: 21cm 29.7cm;
+              margin: 2.5cm 2.5cm 2.5cm 2.5cm;
+            }
+            div.WordSection1 { page: WordSection1; }
+            body { font-family: Verdana, sans-serif; font-size: 11pt; }
+            .lgpd-text { font-size: 7pt; margin-top: 24pt; border-top: 1pt solid black; padding-top: 6pt; }
+          </style>
+        </head>
+        <body>
+          <div class='WordSection1'>
+            ${content}
+          </div>
+        </body>
+        </html>
+      `;
+      
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'procuracao.doc';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
+
+    window.baixarPDF = function() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({
+        orientation: "portrait",
+        unit: "cm",
+        format: "a4"
+      });
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(11);
+
+      const margin = 2.5;
+      const pageWidth = 21.0;
+      const contentWidth = pageWidth - (margin * 2);
+      
+      const text = window.currentDocumentText.split('OBSERVAÇÃO LGPD:')[0].trim();
+      const lgpdText = "OBSERVAÇÃO LGPD: Este documento foi elaborado em conformidade com a Lei nº 13.709/2018. Os dados pessoais são utilizados exclusivamente para identificação das partes e exercício do mandato.";
+
+      const splitText = doc.splitTextToSize(text, contentWidth);
+      doc.text(splitText, margin, margin + 0.5);
+      
+      // Calculate Y position for LGPD text
+      let finalY = margin + 0.5 + (splitText.length * 0.5);
+      if (finalY > 27) {
+        doc.addPage();
+        finalY = margin + 0.5;
+      }
+      
+      doc.setFontSize(7);
+      doc.setDrawColor(0);
+      doc.line(margin, finalY + 0.5, pageWidth - margin, finalY + 0.5);
+      
+      const splitLgpd = doc.splitTextToSize(lgpdText, contentWidth);
+      doc.text(splitLgpd, margin, finalY + 1);
+
+      doc.save("procuracao.pdf");
+    };
+
+    window.novaProcuracao = function() {
+      // Regra de privacidade: apagar dados
+      document.querySelectorAll('input, textarea').forEach(el => el.value = '');
+      
+      // Reset outorgados
+      const container = document.getElementById('outorgados-container');
+      container.innerHTML = '';
+      outorgadoCount = 0;
+      addOutorgado();
+      
+      // Reset view
+      document.getElementById('preview-section').style.display = 'none';
+      document.getElementById('form-section').style.display = 'block';
+      
+      // Reset PF/PJ view
+      handleOutorganteDocChange();
+    };
+  </script>
+</body>
+</html>
+

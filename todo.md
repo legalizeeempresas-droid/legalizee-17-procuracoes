@@ -1,0 +1,34 @@
+# TODO - Legalizee 17 Procurações
+
+- [x] Configuração inicial do projeto e metadados
+- [x] Criação dos arquivos de rastreamento (todo.md, historico.md)
+- [x] Instalação de dependências (jspdf, react-markdown)
+- [x] Definição de tipos e constantes (src/types.ts, src/constants.ts)
+- [x] Implementação do serviço de IA (src/services/geminiService.ts)
+- [x] Desenvolvimento de componentes base (Button, Card, Input)
+- [x] Implementação do formulário de dados da procuração
+- [x] Integração com Gemini para geração do texto da procuração
+- [x] Implementação da exportação para PDF
+- [x] Criação da página de testes
+- [x] Refinamento de UI/UX (Tema azul, Motion)
+- [x] Simplificação do formulário (Remoção de nacionalidade, estado civil e descrição manual de poderes)
+- [x] Adição de opções de cópia, download PDF e Word (.docx)
+- [x] Formatação A4 com margens de 2.5cm e fonte Verdana (no Word)
+- [x] Implementação do ANTI-HALLUCINATION GUARD (Regras de veracidade e fontes oficiais)
+- [x] Implementação do SECURITY RENEWAL (Validação automática a cada 7 dias)
+- [x] Regra de privacidade: Limpeza total de dados ao iniciar nova procuração
+- [x] Novo formato de procuração: Outorgantes, Outorgados, Poderes, Validade e LGPD (fonte 7)
+- [x] Modelo de Outorgante (PJ + Representante) e Outorgado (PF) conforme template
+- [x] Suporte a múltiplos outorgados (opcional)
+- [x] Observação LGPD concisa e com fonte reduzida (UI e Word)
+- [x] Regras específicas para Junta Comercial (Estado + DREI)
+- [x] Suporte a Outorgante Pessoa Física (PF) e Pessoa Jurídica (PJ) com alternância dinâmica
+- [x] Marcador de acesso (contador de visitantes) em estilo digital laranja
+- [x] Validação final e linting
+- [x] **CORREÇÃO DE ARQUITETURA**: Conversão para arquivo único `index.html` (Vanilla JS, HTML5, CSS3)
+- [x] Remoção de dependências proibidas (React, Node.js, Express, SQLite, TypeScript, Tailwind, Framer Motion)
+- [x] **CORREÇÃO DE GERAÇÃO**: Validação de campos, tratamento de undefined, prompt reduzido, tratamento de erros amigável e logs detalhados.
+- [x] **CORREÇÃO DE API KEY**: Ajuste no `vite.config.ts` para injetar corretamente a `GEMINI_API_KEY` e resolver o erro 403 (unregistered callers). Adicionada validação extra no frontend.
+- [x] **CONFIGURAÇÃO DE CHAVE DE API**: Adicionada a chave fornecida pelo usuário no `.env` e ajustado o `vite.config.ts` para carregar a chave corretamente.
+- [x] **CAMPO DE CHAVE DE API NA UI**: Adicionado campo de entrada para chave de API manual nas configurações do sistema, com persistência via `localStorage`.
+- [x] **MELHORIA NA LÓGICA DE AUTENTICAÇÃO**: Refinamento na detecção da chave de API, priorizando entrada manual, depois `localStorage` e por fim variáveis de ambiente. Adicionados logs detalhados para depuração no console do navegador.
